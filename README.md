@@ -145,8 +145,8 @@ The role identity is `lsampaioweb.common`. Run `ansible-lint --profile productio
 - `secrets/keyring/write.yml` — Write secrets to GNOME Keyring via secret-tool
 
 #### Vault
-- `secrets/vault/read.yml` — Read secrets from HashiCorp Vault
-- `secrets/vault/write.yml` — Write secrets to HashiCorp Vault
+- `secrets/vault/read.yml` — Placeholder; Vault secret reads are not implemented
+- `secrets/vault/write.yml` — Placeholder; Vault secret writes are not implemented
 
 ### Utilities
 
@@ -212,26 +212,43 @@ rules:
 mail_host: "smtp.gmail.com"
 mail_port: 587
 mail_secure: "starttls"
+mail_username: "{{ lookup('env', 'SMTP_USERNAME') }}"
+mail_password: "{{ lookup('env', 'SMTP_PASSWORD') }}"
 mail_subject: "System Alert"
 mail_body: "Alert content"
+mail_body_file: "path/to/mail-body.j2"
 mail_from: "sender@example.com"
 mail_to: "recipient@example.com"
 ```
 
+Provide a real template path for `mail_body_file` and load SMTP credentials securely before running the task.
+
 ### SSH Keypairs
+
+The host-signing task uses `hostname` and `domain` for certificate principals. Define an inventory group named `ssh_signer` with at least one host; `ssh_signer_host` selects the signer. Its CA key path is currently defined in the task as `/opt/certificates/ca.lan.homelab/ca_host_key`.
+
 ```yaml
-ca_host_private_key_path: "/etc/ssh/ca_host_key"
-principals: ["hostname", "hostname.example.com"]
+hostname: "host"
+domain: "example.com"
+ssh_signer_host: "ca-host"
 ```
 
 ### Storage Configuration
+
+The task operates on discovered disks and can change partitions and storage. Review its disk filtering and the target system before running it.
+
 ```yaml
-volumes:
-  - name: "data"
-    pvs: ["/dev/sdb"]
-    vg: "vg_data"
-    size: "100G"
-    mount_point: "/data"
+vgs:
+  - name: "vg_data"
+    disks: ["/dev/sdb1"]
+    lvm:
+      - name: "data"
+        size: "100G"
+        fstype: "ext4"
+mounts:
+  - path: "/data"
+    src: "/dev/vg_data/data"
+    fstype: "ext4"
 ```
 
 ## Handler Notifications
