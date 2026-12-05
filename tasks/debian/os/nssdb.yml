@@ -9,6 +9,7 @@
   ansible.builtin.stat:
     path: "{{ nssdb_path }}"
   register: "nssdb_stat"
+  changed_when: false
 
 - name: "Preparing the user's NSS database at '{{ nssdb_path }}'"
   when:
@@ -33,6 +34,7 @@
   loop_control:
     label: "{{ item.name }}"
   register: "nssdb_cert_stats"
+  changed_when: false
 
 - name: "Checking if certificates already exist in '{{ nssdb_path }}'"
   when:
