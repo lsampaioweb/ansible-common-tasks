@@ -3,7 +3,7 @@
   when:
     - host.name | length > 0
   become: "{{ become | default(false) }}"
-  delegate_to: "{{ delegate_to | default(omit, true) }}"
+  delegate_to: "{{ delegate_to_host | default(omit, true) }}"
   ansible.builtin.known_hosts:
     name: "{{ host.name }}"
     key: "{{ host.key | default(omit) }}"
