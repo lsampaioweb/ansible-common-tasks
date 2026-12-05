@@ -4,6 +4,7 @@
     path: "/var/run/reboot-required"
     get_checksum: "no"
   register: "reboot_required"
+  # Reports changed to queue the reboot handler for end-of-play execution.
   changed_when: reboot_required.stat.exists
   notify:
     - "Rebooting host"
