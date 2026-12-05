@@ -15,7 +15,7 @@
   changed_when: false
 
 - name: "Validating cloud-init completion status"
-  when: cloud_init_status.rc != 0
+  when: cloud_init_status.rc is defined and cloud_init_status.rc != 0
   ansible.builtin.fail:
     msg: "cloud-init failed to complete: {{ cloud_init_status.stderr }}"
 
